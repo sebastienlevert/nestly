@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { fetchWeatherForecast, clearWeatherCache, type DayForecast, getWeatherInfo, isForecastCoverageSufficient } from '../services/weather.service';
 import { cacheService } from '../services/idb-cache.service';
 
-const WEATHER_CACHE_KEY = 'weather:forecast:v3';
+const WEATHER_CACHE_KEY = 'weather:forecast:v4';
 const WEATHER_TTL = 6 * 60 * 60 * 1000; // 6 hours
 
 export function useWeather() {
@@ -34,6 +34,8 @@ export function useWeather() {
   }, []);
 
   useEffect(() => {
+    // Discard the previous provider's cache (WeatherAPI era used v3)
+    cacheService.remove('weather:forecast:v3');
     loadWeather();
 
     // Re-fetch when settings change (e.g., location updated)
@@ -54,5 +56,10 @@ export function useWeather() {
     return { ...info, high: forecast.temperatureMax, low: forecast.temperatureMin };
   };
 
-  return { forecasts, loading, getWeatherForDate };
+  const getForecastForDate = (date: Date): DayForecast | null => {
+    const dateStr = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    return forecasts.find((f) => f.date === dateStr) ?? null;
+  };
+
+  return { forecasts, loading, getWeatherForDate, getForecastForDate };
 }

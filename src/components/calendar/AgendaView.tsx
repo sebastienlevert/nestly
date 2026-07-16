@@ -7,6 +7,7 @@ import type { CalendarEvent } from '../../types/calendar.types';
 import { EventCard } from './EventCard';
 import { addDays } from 'date-fns';
 import { useWeather } from '../../hooks/useWeather';
+import { WeatherBadge } from '../weather/WeatherBadge';
 import { AgendaSkeleton } from '../ui/skeleton';
 
 interface AgendaViewProps {
@@ -19,7 +20,7 @@ interface AgendaViewProps {
 export const AgendaView: React.FC<AgendaViewProps> = ({ currentDate, onCreateEvent, onDateChange, onEventClick }) => {
   const { events, getEventsForDateRange, ensureDateRange, isLoading } = useCalendar();
   const { locale, t } = useLocale();
-  const { getWeatherForDate } = useWeather();
+  const { getForecastForDate } = useWeather();
   const gridRef = useRef<HTMLDivElement>(null);
   const todayRef = useRef<HTMLDivElement>(null);
   const mobileListRef = useRef<HTMLDivElement>(null);
@@ -156,7 +157,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ currentDate, onCreateEve
       new Date(event.end.dateTime) >= now
     );
 
-    const weather = getWeatherForDate(day);
+    const weather = getForecastForDate(day);
 
     return (
       <div
@@ -187,13 +188,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({ currentDate, onCreateEve
           </div>
           <div className="flex items-center gap-1.5">
             {weather && (
-              <span
-                className="flex items-center gap-1.5 text-sm text-muted-foreground select-none"
-                title={`${t.weather?.conditions?.[weather.key as keyof typeof t.weather.conditions] ?? weather.key} — ${weather.high}°/${weather.low}°`}
-              >
-                <span className="text-xl leading-none">{weather.icon}</span>
-                <span className="text-sm font-medium">{weather.high}°</span>
-              </span>
+              <WeatherBadge day={day} forecast={weather} />
             )}
             <button
               onClick={() => handleDayClick(day)}
