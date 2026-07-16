@@ -64,8 +64,6 @@ export const WeatherBadge: React.FC<WeatherBadgeProps> = ({ day, forecast }) => 
     setOpen(true);
   }, [computePosition]);
 
-  const doClose = useCallback(() => setOpen(false), []);
-
   const scheduleClose = useCallback(() => {
     window.clearTimeout(closeTimer.current);
     closeTimer.current = window.setTimeout(() => setOpen(false), 150);
@@ -108,13 +106,17 @@ export const WeatherBadge: React.FC<WeatherBadgeProps> = ({ day, forecast }) => 
         type="button"
         aria-label={`${conditionLabel} — ${forecast.temperatureMax}°/${forecast.temperatureMin}°`}
         aria-expanded={open}
-        onMouseEnter={doOpen}
-        onMouseLeave={scheduleClose}
+        onPointerEnter={(e) => {
+          if (e.pointerType === 'mouse') doOpen();
+        }}
+        onPointerLeave={(e) => {
+          if (e.pointerType === 'mouse') scheduleClose();
+        }}
         onFocus={doOpen}
         onBlur={scheduleClose}
         onClick={(e) => {
           e.stopPropagation();
-          open ? doClose() : doOpen();
+          doOpen();
         }}
         className="flex items-center gap-1.5 text-sm text-muted-foreground select-none rounded-lg px-1.5 py-1 hover:bg-primary/10 hover:text-primary transition-colors cursor-pointer"
       >
